@@ -18,11 +18,98 @@
         <div class="card shadow-sm h-100">
           <div class="card-body">
             <div class="text-muted">{{ stat.label }}</div>
-            <div class="fs-3 fw-bold">{{ stat.value }}</div>
+            <div class="fs-3 fw-bold">
+              @if (stat.isCurrency) {
+                {{ stat.value | currency }}
+              } @else {
+                {{ stat.value }}
+              }
+            </div>
           </div>
         </div>
       </div>
     }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card shadow-sm mb-4 dashboard-section-card">
+      <div class="card-header bg-white">
+        <h2 class="h5 fw-bold mb-0">QUICK ACTIONS</h2>
+      </div>
+
+      <div class="card-body">
+        <div class="d-grid d-md-flex gap-3">
+          <button type="button" class="btn hg-quick-sale" (click)="goToQuickSale()">Quick Sale</button>
+          <button type="button" class="btn hg-add-order" (click)="goToAddOrder()">Add Order</button>          
+          <button type="button" class="btn hg-export-spreadsheet" (click)="goToReports()">Export Spreadsheet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Quick Orders -->
+    <div class="card shadow-sm mb-4 dashboard-section-card">
+      <div class="card-header bg-white">
+        <h2 class="h5 fw-bold mb-0">RECENT QUICK ORDERS</h2>
+      </div>
+
+      <div class="card-body p-0">
+
+        @if (recentQuickOrders.length === 0) {
+          <p class="p-3 mb-0 text-muted">
+            No Quick Sales recorded yet.
+          </p>
+        } @else {
+
+          <!-- Desktop -->
+          <div class="table-responsive d-none d-md-block">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="text-muted fw-normal">Date Purchased</th>
+                  <th class="text-muted fw-normal">Item Sold</th>
+                  <th class="text-muted fw-normal">Number Sold</th>
+                  <th class="text-muted fw-normal">Money Received</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (sale of recentQuickOrders; track sale.id) {
+                  <tr>
+                    <td>{{ sale.date | date:'shortDate':'UTC' }}</td>
+                    <td>{{ sale.itemSold }}</td>
+                    <td>{{ sale.quantity }}</td>
+                    <td>{{ sale.moneyReceived | currency }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile -->
+          <div class="d-md-none">
+            @for (sale of recentQuickOrders; track sale.id) {
+              <div class="d-flex justify-content-between
+                          align-items-center gap-2 p-3 border-bottom">
+
+                <div>
+                  <div class="fw-semibold">{{ sale.itemSold }}</div>
+                  <div class="text-muted small">
+                    {{ sale.date | date:'shortDate':'UTC' }}
+                    &nbsp; | &nbsp; Qty: {{ sale.quantity }}
+                  </div>
+                </div>
+
+                <div class="fw-bold text-nowrap">
+                  {{ sale.moneyReceived | currency }}
+                </div>
+
+              </div>
+            }
+          </div>
+
+        }
+
+      </div>
     </div>
 
     <!-- Recent Orders -->
@@ -59,21 +146,6 @@
             }
             </tbody>
           </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quick Actions -->
-    <div class="card shadow-sm mb-4 dashboard-section-card">
-      <div class="card-header bg-white">
-        <h2 class="h5 fw-bold mb-0">QUICK ACTIONS</h2>
-      </div>
-
-      <div class="card-body">
-        <div class="d-grid d-md-flex gap-3">
-          <button class="btn hg-add-order" (click)="goToAddOrder()">Add Order</button>
-          <button class="btn hg-add-customer" (click)="goToAddCustomer()">Add Customer</button>
-          <button class="btn hg-export-spreadsheet" (click)="goToReports()">Export Spreadsheet</button>
         </div>
       </div>
     </div>

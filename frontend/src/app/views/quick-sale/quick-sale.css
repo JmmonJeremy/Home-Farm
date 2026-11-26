@@ -1,0 +1,181 @@
+
+/* ========================================
+   CARDS AND CONTAINERS
+======================================== */
+
+.quick-sale-page .card {
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.quick-sale-total {
+  background-color: #f1f3f5;
+  border: 1px solid #dee2e6;
+}
+
+
+/* ========================================
+   BUTTONS
+======================================== */
+
+/* Light blue filled buttons */
+.quick-sale-filled-btn {
+  background-color: #87ceeb;
+  border: 1px solid #17365d;
+  color: #17365d;
+  font-weight: 700;
+  text-shadow:
+    -1px -1px 0 white,
+     1px -1px 0 white,
+    -1px  1px 0 white,
+     1px  1px 0 white;
+}
+
+.quick-sale-filled-btn:hover {
+  background-color: #6bbbdc;
+  border-color: #17365d;
+  color: #17365d;
+}
+
+/* Current Month button - default gray */
+.quick-sale-current-month-btn {
+  background-color: #e9ecef;
+  border: 1px solid #adb5bd;
+  color: #343a40;
+  font-weight: 600;
+}
+
+.quick-sale-current-month-btn:hover:not(:disabled) {
+  background-color: #dee2e6;
+  color: #343a40;
+}
+
+/* Current Month button - light blue when range changes */
+.quick-sale-current-month-btn.quick-sale-current-month-changed {
+  background-color: #87ceeb;
+  border-color: #87ceeb;
+  color: #17365d;
+}
+
+.quick-sale-current-month-btn.quick-sale-current-month-changed:hover:not(:disabled) {
+  background-color: #6bbbdc;
+  border-color: #6bbbdc;
+}
+
+
+/* ========================================
+   QUICK SALE TOTALS
+======================================== */
+
+/* Totals row */
+.quick-sale-totals {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  padding-left: 2.25rem;
+  padding-right: 2.25rem;
+}
+
+/* Individual total sections */
+.quick-sale-total-block {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Date range total - left */
+.quick-sale-range-total {
+  order: 1;
+  text-align: left;
+}
+
+/* Yearly total - right */
+.quick-sale-yearly-total {
+  order: 2;
+  text-align: right;
+}
+
+/* Total headings */
+.quick-sale-total-heading {
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+/* Dollar amounts */
+.quick-sale-total-amount {
+  color: #87ceeb;
+  -webkit-text-stroke: 1px #17365d;
+  font-size: clamp(1.05rem, 2vw, 1.65rem);
+  font-weight: 700;
+}
+
+
+/* ========================================
+   YEAR SELECTOR
+======================================== */
+
+/* Yearly total and calendar selector */
+.quick-sale-yearly-content {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.quick-sale-yearly-value {
+  text-align: right;
+}
+
+.quick-sale-year-selector {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-top: -.7rem;
+}
+
+.quick-sale-year-select {
+  width: 95px;
+  font-size: 0.875rem;
+}
+
+
+/* ========================================
+   MOBILE ADJUSTMENTS
+======================================== */
+
+@media (max-width: 767.98px) {
+
+  /* Totals layout */
+  .quick-sale-totals {
+    gap: 1rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Total headings */
+  .quick-sale-total-heading {
+    font-size: 0.75rem;
+  }
+
+  /* Dollar amounts */
+  .quick-sale-total-amount {
+    font-size: 1rem;
+  }
+
+  /* Yearly total and calendar selector */
+  .quick-sale-yearly-content {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .quick-sale-year-selector {
+    font-size: 0.85rem;
+  }
+
+  .quick-sale-year-select {
+    width: 85px;
+    font-size: 0.75rem;
+  }
+}

@@ -1,10 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { CustomerService } from '../../services/customer.service';
 import { OrderService } from '../../services/order.service';
 import { SystemService } from '../../services/system.service';
 
+interface DashboardStat {
+  label: string;
+  value: number;
+  isCurrency?: boolean;
+}
 
 @Component({
   selector: 'app-dashboard',
@@ -21,19 +25,19 @@ export class Dashboard implements OnInit, OnDestroy {
   private systemStatusRetryTimer: ReturnType<typeof setTimeout> | null = null;
 
   stats = [
-    { label: 'Orders', value: 0 },
-    { label: 'Customers', value: 0 },
+    { label: "Month's Quick Sales", value: 0, isCurrency: true },
+    { label: "Month's Orders", value: 0 },
     { label: 'Paid', value: 0 },
     { label: 'Unpaid', value: 0 }
   ];
 
   recentOrders: any[] = [];
+  recentQuickOrders: any[] = [];
   goServiceStatus = 'Waking Up...';
   spreadsheetGenerator = 'Waking Up...';
 
   constructor(
-    private orderService: OrderService,
-    private customerService: CustomerService,
+    private orderService: OrderService,  
     private systemService: SystemService,
     private router: Router    
   ) {}
@@ -57,9 +61,19 @@ export class Dashboard implements OnInit, OnDestroy {
 
     this.orderService.getOrders().subscribe({
       next: (orders) => {
-        this.setOrderStats(orders);
-        this.setRecentOrders(orders);
-        this.loadCustomerCount();
+        const regularOrders = orders.filter(
+          (order: any) => order.orderSource !== 'Quick Sale'
+        );
+
+        const quickSales = orders.filter(
+          (order: any) => order.orderSource === 'Quick Sale'
+        );
+
+        this.setOrderStats(regularOrders, quickSales);
+        this.setRecentOrders(regularOrders);
+        this.setRecentQuickOrders(quickSales);
+
+        this.isLoading = false;
       },
       error: () => {
         this.errorMessage = 'Failed to load dashboard orders.';
@@ -139,26 +153,41 @@ export class Dashboard implements OnInit, OnDestroy {
       clearTimeout(this.systemStatusRetryTimer);
       this.systemStatusRetryTimer = null;
     }
-  }
+  } 
 
-  loadCustomerCount(): void {
-    this.customerService.getCustomers().subscribe({
-      next: (customers) => {
-        this.stats[1].value = customers.length;
-        this.isLoading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Failed to load dashboard customers.';
-        this.isLoading = false;
-      }
-    });
-  }
+  setOrderStats(regularOrders: any[], quickSales: any[]): void {
+    const today = new Date();
 
-  setOrderStats(orders: any[]): void {
-    const paidCount = orders.filter(order => order.paymentStatus === 'Paid').length;
-    const unpaidCount = orders.filter(order => order.paymentStatus === 'Unpaid').length;
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
 
-    this.stats[0].value = orders.length;
+    const currentMonth = `${year}-${month}`;
+
+    // Include only orders purchased during the current month.
+    const monthlyOrders = regularOrders.filter(
+      (order) => order.orderDate?.slice(0, 7) === currentMonth
+    );
+
+    // Include only Quick Sales purchased during the current month.
+    const monthlyQuickSales = quickSales.filter(
+      (sale) => sale.orderDate?.slice(0, 7) === currentMonth
+    );
+
+    const quickSalesTotal = monthlyQuickSales.reduce(
+      (total, sale) => total + Number(sale.orderTotal || 0),
+      0
+    );
+
+    const paidCount = monthlyOrders.filter(
+      (order) => order.paymentStatus === 'Paid'
+    ).length;
+
+    const unpaidCount = monthlyOrders.filter(
+      (order) => order.paymentStatus === 'Unpaid'
+    ).length;
+
+    this.stats[0].value = Math.round(quickSalesTotal * 100) / 100;
+    this.stats[1].value = monthlyOrders.length;
     this.stats[2].value = paidCount;
     this.stats[3].value = unpaidCount;
   }
@@ -178,16 +207,38 @@ export class Dashboard implements OnInit, OnDestroy {
       }));
   }
 
+  setRecentQuickOrders(quickSales: any[]): void {
+    this.recentQuickOrders = [...quickSales]
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || b.orderDate).getTime() -
+          new Date(a.createdAt || a.orderDate).getTime()
+      )
+      .slice(0, 3)
+      .map(sale => ({
+        id: sale._id,
+        date: sale.orderDate,
+        itemSold: sale.items?.[0]?.productName || 'Unknown Product',
+        quantity: sale.items?.[0]?.quantity || 0,
+        moneyReceived: sale.orderTotal
+      }));
+  }
+
   goToAddOrder(): void {
     this.router.navigate(['/orders/new']);
   }
 
-  goToAddCustomer(): void {
-    this.router.navigate(['/customers/new']);
+  goToQuickSale(): void {
+    this.router.navigate(['/quick-sale']);
   }
 
   goToReports(): void {
-    this.router.navigate(['/reports']);
+    this.router.navigate(['/reports'], {
+      queryParams: {
+        reportType: 'Orders & Payments + Quick Sales',
+        source: 'dashboard'
+      }
+    });
   }
 
   private delay(ms: number): Promise<void> {

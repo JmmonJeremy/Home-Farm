@@ -1,0 +1,390 @@
+<div class="quick-sale-page container-fluid ps-0 ps-md-5">
+  <h1 class="h3 fw-bold mb-3 d-none d-md-block">
+    {{ showHistory ? 'QUICK SALES' : 'QUICK SALE' }}
+  </h1>
+
+  <h1 class="h5 fw-bold mb-3 d-md-none">
+    {{ showHistory ? 'Quick Sales' : 'Quick Sale' }}
+  </h1>
+
+  @if (errorMessage) {
+    <p class="text-danger fw-bold mb-3" role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  @if (successMessage) {
+    <p class="text-success fw-bold mb-3" role="status">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      {{ successMessage }}
+    </p>
+  }
+  @if (!showHistory) {
+    <form (ngSubmit)="onSubmit()">
+      <div class="card shadow-sm">
+        <div class="card-body">
+
+          <!-- Date Purchased -->
+          <div class="mb-3">
+            <label for="datePurchased" class="form-label text-muted">
+              Date Purchased
+            </label>
+
+            <input
+              id="datePurchased"
+              name="datePurchased"
+              type="date"
+              class="form-control"
+              [(ngModel)]="quickSale.datePurchased"
+              required
+            />
+          </div>
+
+          <!-- Item Sold -->
+          <div class="mb-3">
+            <label for="productId" class="form-label text-muted">
+              Item Sold
+            </label>
+
+            <select
+              id="productId"
+              name="productId"
+              class="form-select"
+              [(ngModel)]="quickSale.productId"
+              (ngModelChange)="onProductChange()"
+              [disabled]="isLoadingProducts"
+              required
+            >
+              <option value="">
+                {{ isLoadingProducts
+                  ? 'Loading products...'
+                  : 'Select a product' }}
+              </option>
+
+              @for (product of products; track product._id) {
+                <option [value]="product._id">
+                  {{ product.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <!-- Number Sold -->
+          <div class="mb-3">
+            <label for="quantity" class="form-label text-muted">
+              Number Sold
+            </label>
+
+            <input
+              id="quantity"
+              name="quantity"
+              type="number"
+              min="1"
+              step="1"
+              class="form-control"
+              [(ngModel)]="quickSale.quantity"
+              required
+            />
+          </div>
+
+          <!-- Money Received per Item -->
+          <div class="mb-3">
+            <label for="unitPrice" class="form-label text-muted">
+              Money Received (Per Item)
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input
+                id="unitPrice"
+                name="unitPrice"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-control"
+                [(ngModel)]="quickSale.unitPrice"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Total Received -->
+          <div class="quick-sale-total d-flex justify-content-between
+                      align-items-center p-3 rounded">
+            <span class="fw-bold">Total Received</span>
+            <span class="fw-bold fs-5">
+              {{ totalReceived | currency }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Sale Actions -->
+      <div class="mt-4 d-flex flex-column flex-md-row gap-2">
+
+        <button
+          type="submit"
+          class="btn hg-save"
+          [disabled]="isSubmitting || isLoadingProducts"
+        >
+          {{ isSubmitting ? 'Saving...' : 'Save Quick Sale' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn quick-sale-filled-btn"
+          (click)="showPastQuickSales()"
+        >
+          View Quick Sales
+        </button>
+
+        <button
+          type="button"
+          class="btn hg-export"          
+          (click)="exportSpreadsheet()"          
+        >
+          Export Spreadsheet
+        </button>
+
+      </div>
+    </form>
+
+} @else {
+
+  <!-- Past Quick Sales View -->
+  <div class="quick-sale-history">
+
+    <!-- Current Month Button -->
+    <div class="d-flex justify-content-end mb-4">
+
+      <button
+        type="button"
+        class="btn quick-sale-current-month-btn"
+        [class.quick-sale-current-month-changed]="!isCurrentMonthSelected"
+        (click)="resetHistoryToCurrentMonth()"
+        [disabled]="isLoadingHistory"
+      >
+        <i class="bi bi-calendar3 me-2"></i>
+        Current Month
+      </button>
+
+    </div>
+
+    @if (historyErrorMessage) {
+      <p class="text-danger fw-bold mb-3" role="alert">
+        {{ historyErrorMessage }}
+      </p>
+    }
+
+    <!-- Date Range Selection -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+
+        <div class="row g-3">
+
+          <div class="col-12 col-md-6">
+            <label for="historyStartDate" class="form-label text-muted">
+              Start Date
+            </label>
+
+            <input
+              id="historyStartDate"
+              name="historyStartDate"
+              type="date"
+              class="form-control"
+              [(ngModel)]="historyStartDate"
+            />
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label for="historyEndDate" class="form-label text-muted">
+              End Date
+            </label>
+
+            <input
+              id="historyEndDate"
+              name="historyEndDate"
+              type="date"
+              class="form-control"
+              [(ngModel)]="historyEndDate"
+            />
+          </div>
+
+        </div>
+
+        @if (hasUnappliedHistoryDateChanges && !isLoadingHistory) {
+          <div class="d-flex justify-content-start mt-3">
+
+            <button
+              type="button"
+              class="btn btn-success"
+              (click)="loadQuickSaleHistory()"
+            >
+              Apply Date Range
+            </button>
+
+          </div>
+        }
+
+      </div>
+    </div>
+
+    <!-- Quick Sale Totals -->
+    <div class="quick-sale-totals d-flex gap-3 mb-4">
+
+      <!-- Yearly Total -->
+      <div class="quick-sale-total-block quick-sale-yearly-total">
+
+        <div class="quick-sale-yearly-content">
+
+          <!-- Yearly Total Amount -->
+          <div class="quick-sale-yearly-value">
+
+            <h3 class="quick-sale-total-heading">
+              YEARLY TOTAL
+            </h3>
+
+            <p class="quick-sale-total-amount mb-1">
+              {{ selectedYearTotal | currency }}
+            </p>
+
+          </div>
+
+          <!-- Calendar Year Selector -->
+          <div class="quick-sale-year-selector">
+
+            <label for="yearSelector" class="form-label text-muted mb-1">
+              Calendar Year
+            </label>
+
+            <select
+              id="yearSelector"
+              name="yearSelector"
+              class="form-select quick-sale-year-select"
+              [(ngModel)]="selectedYear"
+              [disabled]="isLoadingYearlyTotals || yearlyTotals.length === 0"
+            >
+              @for (yearlyTotal of yearlyTotals; track yearlyTotal.year) {
+                <option [ngValue]="yearlyTotal.year">
+                  {{ yearlyTotal.year }}
+                </option>
+              }
+            </select>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Selected Date Range Total -->
+      <div class="quick-sale-total-block quick-sale-range-total">
+
+        <h3 class="quick-sale-total-heading">
+          {{ isCurrentMonthSelected ? 'MONTHLY TOTAL' : 'DATE RANGE TOTAL' }}
+        </h3>
+
+        <p class="quick-sale-total-amount mb-1">
+          {{ historyTotalReceived | currency }}
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Quick Sales History -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+
+        <h3 class="h5 fw-bold mb-3">
+          QUICK SALES HISTORY
+        </h3>
+
+        @if (isLoadingHistory) {
+
+          <p class="text-muted">
+            Loading Quick Sales...
+          </p>
+
+        } @else if (historyItems.length === 0) {
+
+          <p class="text-muted mb-0">
+            No Quick Sales found for the selected date range.
+          </p>
+
+          } @else {
+
+            <div class="table-responsive">
+
+              <table class="table table-striped align-middle">
+
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Item Sold</th>
+                    <th class="text-end">Number Sold</th>
+                    <th class="text-end">Money Received</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (sale of historyItems; track sale.date + '-' + sale.productId) {
+
+                    <tr>
+                      <td>
+                        {{ sale.date }}
+                      </td>
+
+                      <td>
+                        {{ sale.productName }}
+                      </td>
+
+                      <td class="text-end">
+                        {{ sale.quantitySold }}
+                      </td>
+
+                      <td class="text-end">
+                        {{ sale.moneyReceived | currency }}
+                      </td>
+                    </tr>
+
+                  }
+                </tbody>
+
+              </table>
+
+            </div>
+
+          }
+
+        </div>
+      </div>
+
+      <!-- History Actions -->
+      <div class="d-flex flex-column flex-md-row gap-2 mt-4">
+
+        <button
+          type="button"
+          class="btn quick-sale-filled-btn"
+          (click)="showNewQuickSale()"
+        >
+          Add Quick Sale
+        </button>
+
+        <button
+          type="button"
+          class="btn hg-export"          
+          (click)="exportSpreadsheet()"
+          [disabled]="isLoadingHistory || !appliedHistoryStartDate || !appliedHistoryEndDate"
+        >
+          Export Spreadsheet
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

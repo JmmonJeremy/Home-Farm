@@ -1,15 +1,18 @@
+const dotenv = require("dotenv");
+dotenv.config();
+
 const express = require("express");
 const cors = require("cors");
-const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const productRoutes = require("./routes/productRoutes");
 const customerRoutes = require("./routes/customerRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const quickSaleRoutes = require("./routes/quickSaleRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const systemRoutes = require("./routes/systemRoutes");
+const googleSheetsRoutes = require("./routes/googleSheetsRoutes");
 
-dotenv.config();
 
 connectDB();
 
@@ -37,8 +40,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/quick-sales", quickSaleRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/system", systemRoutes);
+app.use("/api/google-sheets", googleSheetsRoutes);
 
 app.get("/", (req, res) => {
   res.json({

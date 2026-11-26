@@ -1,22 +1,66 @@
+
 <div class="reports-page">
   <div class="container-fluid ps-0 ps-md-5">
     <h1 class="h3 fw-bold mb-3 d-none d-md-block">SPREADSHEET EXPORT &amp; REPORTING</h1>
     <h1 class="h5 fw-bold mb-3 d-md-none">Spreadsheet Export &amp; Reporting</h1>
 
     <div class="reports-content w-100">
-      <button
-        type="button"
-        class="btn hg-export-spreadsheet mb-4"
-        (click)="generateSpreadsheet()"
-        [disabled]="isGenerating"
-      >
-        {{ isGenerating ? 'Generating...' : 'Generate Spreadsheet' }}
-      </button>
 
-      @if (errorMessage) {
-        <p class="text-danger mb-3">{{ errorMessage }}</p>
-      }
+      <!-- Google Sheets Connection -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="d-flex flex-column flex-md-row
+                      align-items-md-center justify-content-between gap-3">
 
+            <div>
+              <h2 class="h5 fw-bold mb-2">GOOGLE SHEETS CONNECTION</h2>
+
+              @if (isCheckingGoogleStatus) {
+                <p class="text-muted mb-0">
+                  Checking Google account connection...
+                </p>
+              } @else if (googleConnected) {
+                <p class="text-success mb-0">
+                  <i class="bi bi-check-circle-fill me-2"></i>
+                  Google Account Connected
+                </p>
+              } @else {
+                <p class="text-muted mb-0">
+                  Connect your Google account to export directly to Google Sheets.
+                </p>
+              }
+
+              @if (googleConnectionMessage) {
+                <p class="text-success mt-2 mb-0" role="status">
+                  {{ googleConnectionMessage }}
+                </p>
+              }
+
+              @if (googleConnectionError) {
+                <p class="text-danger mt-2 mb-0" role="alert">
+                  {{ googleConnectionError }}
+                </p>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-success"
+              (click)="connectGoogleAccount()"
+              [disabled]="isCheckingGoogleStatus || isConnectingGoogle"
+            >
+              {{ isConnectingGoogle
+                  ? 'Connecting...'
+                  : googleConnected
+                    ? 'Reconnect Google Account'
+                    : 'Connect Google Account' }}
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Configuration -->
       <div class="card shadow-sm mb-4">
         <div class="card-body">
           <div class="mb-3">
@@ -26,8 +70,11 @@
               name="reportType"
               class="form-select"
               [(ngModel)]="reportType"
+              (ngModelChange)="onReportTypeChange()"
             >
               <option>Orders &amp; Payments</option>
+              <option>Quick Sales</option>
+              <option>Orders &amp; Payments + Quick Sales</option>
             </select>
           </div>
 
@@ -44,29 +91,131 @@
           </div>
 
           <div class="mb-3">
-            <label for="startDate" class="form-label text-muted">Start Date:</label>
+            <label for="startDate" class="form-label text-muted">
+              Start Date:
+              <span class="small text-primary">{{ startDateDefaultLabel }}</span>
+            </label>
             <input
               id="startDate"
               name="startDate"
               type="date"
               class="form-control"
               [(ngModel)]="startDate"
+              (ngModelChange)="onReportDateChange()"
+              [disabled]="isLoadingDefaultDates"
             />
           </div>
 
           <div class="mb-0">
-            <label for="endDate" class="form-label text-muted">End Date:</label>
+            <label for="endDate" class="form-label text-muted">
+              End Date:
+              <span class="small text-primary">{{ endDateDefaultLabel }}</span>
+            </label>
             <input
               id="endDate"
               name="endDate"
               type="date"
               class="form-control"
               [(ngModel)]="endDate"
+              (ngModelChange)="onReportDateChange()"
+              [disabled]="isLoadingDefaultDates"
             />
           </div>
+
+          @if (isLoadingDefaultDates) {
+            <p class="text-muted mt-3 mb-0">
+              Loading default report dates...
+            </p>
+          }
+
+          @if (defaultDatesError) {
+            <p class="text-danger mt-3 mb-0" role="alert">
+              {{ defaultDatesError }}
+            </p>
+          }
         </div>
       </div>
 
+      <!-- Export Options -->
+      <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
+
+        <!-- Existing CSV Export -->
+        <button
+          type="button"
+          class="btn hg-export-spreadsheet"
+          (click)="generateSpreadsheet()"
+          [disabled]="isGenerating || isLoadingDefaultDates"
+        >
+          {{ isGenerating ? 'Generating...' : 'Generate Spreadsheet' }}
+        </button>
+
+        <!-- Google Sheets Export -->
+        <button
+          type="button"
+          class="btn btn-success"
+          (click)="exportForGoogleSheets()"
+          [disabled]="!googleConnected || isCheckingGoogleStatus || isExportingGoogleSheets || isLoadingDefaultDates"
+        >
+          <i class="bi bi-file-earmark-spreadsheet me-2"></i>
+          {{ isExportingGoogleSheets
+              ? 'Exporting to Google Sheets...'
+              : 'Export to Google Sheets' }}
+        </button>
+
+      </div>
+
+      <!-- CSV Export Error -->
+      @if (errorMessage) {
+        <p class="text-danger mb-3" role="alert">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <!-- Google Sheets Export Results -->
+      @if (googleSheetsExportMessage) {
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+
+            <h2 class="h5 fw-bold text-success mb-3">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              Google Sheets Export Successful
+            </h2>
+
+            <p class="mb-2">
+              {{ googleSheetsExportMessage }}
+            </p>
+
+            <p class="mb-2">
+              <strong>{{ googleSpreadsheetTitle }}</strong>
+            </p>
+
+            @if (googleSpreadsheetOrderCount !== null) {
+              <p class="text-muted mb-3">
+                {{ googleSpreadsheetExportCountText }}
+              </p>
+            }
+
+            <a
+              [href]="googleSpreadsheetUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-success"
+            >
+              <i class="bi bi-box-arrow-up-right me-2"></i>
+              Open Google Sheets Spreadsheet
+            </a>
+
+          </div>
+        </div>
+      }
+
+      @if (googleSheetsExportError) {
+        <p class="text-danger mb-3" role="alert">
+          {{ googleSheetsExportError }}
+        </p>
+      }
+
+      <!-- Generated CSV Spreadsheet -->
       <h2 class="h4 fw-bold mb-3 d-none d-md-block">GENERATED SPREADSHEET</h2>
 
       <div class="card shadow-sm mb-3 reports-results-card">
@@ -105,6 +254,7 @@
         </div>
       </div>
 
+      <!-- Download CSV -->
       @if (spreadsheetReady) {
         <button
           type="button"
@@ -114,6 +264,7 @@
           Download Spreadsheet
         </button>
       }
+
     </div>
   </div>
 </div>

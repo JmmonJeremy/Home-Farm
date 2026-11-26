@@ -48,7 +48,13 @@ const orderSchema = new mongoose.Schema(
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
-      required: true
+      default: null
+    },
+
+    orderSource: {
+      type: String,
+      trim: true,
+      default: "Order"
     },
 
     orderDate: {
@@ -88,5 +94,6 @@ const orderSchema = new mongoose.Schema(
 );
 
 orderSchema.index({ ownerId: 1, orderNumber: 1 }, { unique: true });
+orderSchema.index({ ownerId: 1, orderSource: 1, orderDate: -1});
 
 module.exports = mongoose.model("Order", orderSchema);

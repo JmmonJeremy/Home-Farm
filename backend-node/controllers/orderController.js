@@ -1,27 +1,5 @@
 const Order = require("../models/Order");
-
-const getNextOrderNumber = async (ownerId) => {
-  const [result] = await Order.aggregate([
-    { $match: { ownerId } },
-    {
-      $group: {
-        _id: null,
-        maxOrderNumber: {
-          $max: {
-            $convert: {
-              input: "$orderNumber",
-              to: "int",
-              onError: 0,
-              onNull: 0
-            }
-          }
-        }
-      }
-    }
-  ]);
-
-  return String(Math.max(result?.maxOrderNumber || 1000, 1000) + 1);
-};
+const { getNextOrderNumber } = require("../utils/orderNumber");
 
 const getOrders = async (req, res) => {
   try {
@@ -62,6 +40,12 @@ const getOrderById = async (req, res) => {
 
 const createOrder = async (req, res) => {
   try {
+    if (!req.body.customerId) {
+      return res.status(400).json({
+        message: "A customer is required for regular orders."
+      });
+    }
+
     const paymentStatus = req.body.paymentStatus || "Unpaid";
     const orderNumber = await getNextOrderNumber(req.user._id);
 
@@ -69,6 +53,7 @@ const createOrder = async (req, res) => {
       ownerId: req.user._id,
       orderNumber,
       customerId: req.body.customerId,
+      orderSource: req.body.orderSource || "Order",
       orderDate: req.body.orderDate,
       items: req.body.items,
       orderTotal: req.body.orderTotal,

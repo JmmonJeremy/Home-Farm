@@ -57,7 +57,11 @@ export class Orders implements OnInit, OnDestroy {
 
     this.orderService.getOrders().subscribe({
       next: (orders) => {
-        this.orders = orders;
+        // Quick Sales are managed on the Quick Sale page.
+        this.orders = orders.filter(
+          (order: any) => order.orderSource !== 'Quick Sale'
+        );
+
         this.applySearch();
         this.isLoading = false;
       },
@@ -405,7 +409,12 @@ export class Orders implements OnInit, OnDestroy {
   }
 
   goToReports(): void {
-    this.router.navigate(['/reports']);
+    this.router.navigate(['/reports'], {
+      queryParams: {
+        reportType: 'Orders & Payments',
+        source: 'orders'
+      }
+    });
   }
 
   private applySearch(): void {

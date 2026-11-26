@@ -126,6 +126,24 @@
   font-weight: 600;
 }
 
+/* Customer count follows the navigation link color */
+/* Default appearance - gray */
+.customer-count-circle {
+  min-width: 25px;
+  height: 25px;
+  padding: 0 5px;
+  border: .125rem solid #adb5bd;
+  color: #949ba2;
+  white-space: nowrap;
+}
+
+/* Hovered or selected Customers link - blue */
+.sidebar-nav a:hover .customer-count-circle,
+.sidebar-nav a.active .customer-count-circle {
+  border-color: #0d6efd;
+  color: #0d6efd;
+}
+
 @media (max-width: 767.98px) {
   :host {
     min-height: 0;

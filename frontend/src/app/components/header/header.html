@@ -72,6 +72,10 @@
               (click)="selectSearchCategory(category.path)"
             >
               {{ category.label }}
+
+              @if (category.path === '/customers' && customerCount !== null) {
+                ({{ customerCount }})
+              }
             </button>
           }
         </div>

@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } fro
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { CustomerService } from '../../services/customer.service';
 import { SearchService } from '../../services/search.service';
 
 @Component({
@@ -14,13 +15,15 @@ export class Header implements OnInit, OnDestroy {
   infoMessage = '';
   searchText = '';
   showSearchCategories = false;
-  readonly searchCategories = [
-    { label: 'Products', path: '/products' },
-    { label: 'Inventory', path: '/products' },
-    { label: 'Customers', path: '/customers' },
-    { label: 'Orders', path: '/orders' },
-    { label: 'Payments', path: '/orders' }
-  ];
+  customerCount: number | null = null;
+readonly searchCategories = [
+  { label: 'Dashboard', path: '/dashboard' },
+  { label: 'Customers', path: '/customers' },
+  { label: 'Products & Inv', path: '/products' },
+  { label: 'Orders & Pymt', path: '/orders' },
+  { label: 'Quick Sale', path: '/quick-sale' },
+  { label: 'Reports', path: '/reports' }
+];
   private readonly subscriptions = new Subscription();
 
   @ViewChild('appSearchInput') searchInput?: ElementRef<HTMLInputElement>;
@@ -28,11 +31,16 @@ export class Header implements OnInit, OnDestroy {
   constructor(
     private authService: AuthService,
     private router: Router,
-    private searchService: SearchService
+    private searchService: SearchService,
+    private customerService: CustomerService
   ) {}
 
   ngOnInit(): void {
     this.searchText = this.searchService.query;
+
+    if (this.router.url.split('?')[0] !== '/login') {
+      this.loadCustomerCount();
+    }
 
     this.subscriptions.add(
       this.searchService.query$.subscribe((query) => {
@@ -43,6 +51,11 @@ export class Header implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
+          if (event.urlAfterRedirects.split('?')[0] !== '/login') {
+            this.loadCustomerCount();
+          } else {
+            this.customerCount = null;
+          }
           // Wait until Angular has finished rendering
           setTimeout(() => {
             const searchInputIsFocused =
@@ -61,6 +74,17 @@ export class Header implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+  }
+
+  private loadCustomerCount(): void {
+    this.customerService.getCustomers().subscribe({
+      next: (customers) => {
+        this.customerCount = customers.length;
+      },
+      error: () => {
+        this.customerCount = null;
+      }
+    });
   }
 
   onSearchInput(value: string): void {

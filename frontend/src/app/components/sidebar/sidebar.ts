@@ -2,6 +2,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { CustomerService } from '../../services/customer.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,22 +14,34 @@ export class Sidebar implements OnInit, OnDestroy {
   mobileTopMenuOpen = false;
   mobileBottomMenuOpen = false;
   isDashboardPage = false;
+  customerCount: number | null = null;
 
   private readonly subscriptions = new Subscription();
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private customerService: CustomerService
   ) {}
 
   ngOnInit(): void {
     this.updateDashboardPageState();
+
+    if (this.router.url.split('?')[0] !== '/login') {
+      this.loadCustomerCount();
+    }
 
     this.subscriptions.add(
       this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) {
           this.updateDashboardPageState();
           this.closeMobileMenus();
+
+          if (event.urlAfterRedirects.split('?')[0] !== '/login') {
+            this.loadCustomerCount();
+          } else {
+            this.customerCount = null;
+          }
         }
       })
     );
@@ -114,6 +127,17 @@ export class Sidebar implements OnInit, OnDestroy {
     }
 
     this.closeMobileMenus();
+  }
+
+  private loadCustomerCount(): void {
+    this.customerService.getCustomers().subscribe({
+      next: (customers) => {
+        this.customerCount = customers.length;
+      },
+      error: () => {
+        this.customerCount = null;
+      }
+    });
   }
 
   private updateDashboardPageState(): void {

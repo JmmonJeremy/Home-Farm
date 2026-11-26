@@ -14,6 +14,7 @@ import { Customers } from './views/customers/customers';
 import { CustomerForm } from './views/customer-form/customer-form';
 import { Orders } from './views/orders/orders';
 import { OrderForm } from './views/order-form/order-form';
+import { QuickSale } from './views/quick-sale/quick-sale';
 import { Reports } from './views/reports/reports';
 import { RouterModule } from '@angular/router';
 import { routes } from './app-routes';
@@ -32,6 +33,7 @@ import { ServiceWorkerModule } from '@angular/service-worker';
     CustomerForm,
     Orders,
     OrderForm,
+    QuickSale,
     Reports,
     Header,
     Sidebar,

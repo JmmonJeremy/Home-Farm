@@ -39,6 +39,32 @@
   }
 }
 
+/* Dashboard Quick Sale button */
+.hg-quick-sale {
+  background-color: #87ceeb;
+  border: 1px solid #17365d;
+  color: #17365d;
+  font-weight: 700;
+  text-shadow:
+    -1px -1px 0 white,
+     1px -1px 0 white,
+    -1px  1px 0 white,
+     1px  1px 0 white;
+}
+
+.hg-quick-sale:hover,
+.hg-quick-sale:focus-visible {
+  background-color: #6bbbdc;
+  border-color: #17365d;
+  color: #17365d;
+}
+
+.hg-quick-sale:active {
+  background-color: #5aa8ca;
+  border-color: #17365d;
+  color: #17365d;
+}
+
 @media (max-width: 767.98px) {
   .dashboard-page {
     padding-bottom: 0.5rem;

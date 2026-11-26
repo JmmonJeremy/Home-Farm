@@ -22,12 +22,18 @@
         </button>
 
         <ul class="dropdown-menu mobile-nav-dropdown-menu mobile-nav-dropdown-menu-top" [class.show]="mobileTopMenuOpen">
-          <li><a class="dropdown-item" routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenus()">Dashboard</a></li>
-          <li><a class="dropdown-item" routerLink="/products" (click)="closeMobileMenus()">Products</a></li>
-          <li><a class="dropdown-item" routerLink="/inventory" (click)="closeMobileMenus()">Inventory</a></li>
-          <li><a class="dropdown-item" routerLink="/customers" (click)="closeMobileMenus()">Customers</a></li>
-          <li><a class="dropdown-item" routerLink="/orders" (click)="closeMobileMenus()">Orders</a></li>
-          <li><a class="dropdown-item" routerLink="/payments" (click)="closeMobileMenus()">Payments</a></li>
+          <li><a class="dropdown-item" routerLink="/dashboard" (click)="closeMobileMenus()">Dashboard</a></li>
+          <li>
+            <a class="dropdown-item" routerLink="/customers" (click)="closeMobileMenus()">
+              Customers
+              @if (customerCount !== null) {
+                ({{ customerCount }})
+              }
+            </a>
+          </li>
+          <li><a class="dropdown-item" routerLink="/products" (click)="closeMobileMenus()">Products &amp; Inv</a></li>
+          <li><a class="dropdown-item" routerLink="/orders" (click)="closeMobileMenus()">Orders &amp; Pymt</a></li>
+          <li><a class="dropdown-item" routerLink="/quick-sale" (click)="closeMobileMenus()">Quick Sale</a></li>
           <li><a class="dropdown-item" routerLink="/reports" (click)="closeMobileMenus()">Reports</a></li>
           <li><a class="dropdown-item" routerLink="/login" (click)="logout($event)">Logout</a></li>
         </ul>
@@ -56,11 +62,23 @@
 
   <nav class="sidebar-nav d-none d-md-flex">
     <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-    <a routerLink="/products" routerLinkActive="active">Products</a>
-    <a routerLink="/inventory" routerLinkActive="active">Inventory</a>
-    <a routerLink="/customers" routerLinkActive="active">Customers</a>
-    <a routerLink="/orders" routerLinkActive="active">Orders</a>
-    <a routerLink="/payments" routerLinkActive="active">Payments</a>
+    <!-- <a routerLink="/customers" routerLinkActive="active">
+      Customers -
+      @if (customerCount !== null) {
+        <span class="d-inline-flex align-items-center justify-content-center fst-italic fw-bold text-muted rounded-circle border border-2" style="min-width: 25px; height: 25px; padding: 0 5px;"><span class="text-body-tertiary" style="margin-right: 2px;">{{ customerCount }}</span></span>
+      }
+    </a> -->
+    <a routerLink="/customers" routerLinkActive="active">
+      Customers ~
+      @if (customerCount !== null) {
+        <span class="customer-count-circle d-inline-flex align-items-center justify-content-center fst-italic fw-bold rounded-pill">
+          <span style="margin: 0 2px 2px 0;">{{ customerCount }}</span>
+        </span>
+      }
+    </a>
+    <a routerLink="/products" routerLinkActive="active">Products &amp; Inv</a>
+    <a routerLink="/orders" routerLinkActive="active">Orders &amp; Pymt</a>
+    <a routerLink="/quick-sale" routerLinkActive="active">Quick Sale</a>
     <a routerLink="/reports" routerLinkActive="active">Reports</a>
     <a routerLink="/login" (click)="logout($event)">Logout</a>
   </nav>
@@ -92,10 +110,17 @@
       </button>
 
       <ul class="dropdown-menu dropdown-menu-end mobile-nav-dropdown-menu mobile-nav-dropdown-menu-bottom" [class.show]="mobileBottomMenuOpen">
-        <li><a class="dropdown-item" routerLink="/products" routerLinkActive="active" (click)="closeMobileMenus()">Products</a></li>
-        <li><a class="dropdown-item" routerLink="/inventory" routerLinkActive="active" (click)="closeMobileMenus()">Inventory</a></li>
-        <li><a class="dropdown-item" routerLink="/customers" routerLinkActive="active" (click)="closeMobileMenus()">Customers</a></li>
-        <li><a class="dropdown-item" routerLink="/payments" routerLinkActive="active" (click)="closeMobileMenus()">Payments</a></li>
+        <li>
+          <a class="dropdown-item" routerLink="/customers" (click)="closeMobileMenus()">
+            Customers
+            @if (customerCount !== null) {
+              ({{ customerCount }})
+            }
+          </a>
+        </li>
+        <li><a class="dropdown-item" routerLink="/products" (click)="closeMobileMenus()">Products &amp; Inv</a></li>
+        <li><a class="dropdown-item" routerLink="/quick-sale" (click)="closeMobileMenus()">Quick Sale</a></li>
+        <li><a class="dropdown-item" routerLink="/payments" (click)="closeMobileMenus()">Payments</a></li>
         <li><a class="dropdown-item" routerLink="/login" (click)="logout($event)">Logout</a></li>
       </ul>
     </div>
