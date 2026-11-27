@@ -90,6 +90,25 @@
           <span class="text-muted">Need an account?</span>
           <a href="#" class="login-link ms-1" (click)="onCreateAccount($event)">Create Account</a>
         </p>
+
+        <!-- Install Home Gig -->
+        @if (!isAppInstalled) {
+          <button type="button" class="btn login-install-btn w-100 mt-4 mb-2" (click)="installHomeGig()">
+            <i class="bi bi-download me-2" aria-hidden="true"></i>
+            Install Home Gig
+          </button>
+
+          <p class="text-muted text-center small mb-0">
+            Install Home Gig on your {{ deviceType }} for quick access.
+          </p>
+
+          @if (showInstallInstructions) {
+            <div class="alert alert-info mt-3 mb-0" role="status">
+              {{ installInstructions }}
+            </div>
+          }
+        }
+
       </form>
       </div>
       <div class="login-mobile-bottom-spacer d-md-none" aria-hidden="true"></div>

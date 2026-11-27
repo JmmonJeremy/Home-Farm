@@ -23,6 +23,26 @@
   flex-direction: column;
 }
 
+/* Install Home Gig button */
+.login-install-btn {
+  background-color: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.login-install-btn:hover,
+.login-install-btn:focus-visible {
+  background-color: #333333;
+  border-color: #333333;
+  color: #ffffff;
+}
+
+.login-install-btn:active {
+  background-color: #555555 !important;
+  border-color: #555555 !important;
+  color: #ffffff !important;
+}
+
 @media (min-width: 768px) {
   .login-card-body {
     justify-content: center;
